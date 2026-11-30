@@ -18,3 +18,6 @@ may allow only some commands: `ytrack --help` lists the ones there are.
 - `script_failed` is a defect of a command script of the repository or of the user,
   at its `file`, `line` and `column`; the call itself may be right. Built-in commands
   never give it.
+- Large output goes to a file, read with `yq -o=json`.
+- `--description` rejects U+000D (`bad_usage`). A file written on Windows may carry CRLF: pass
+  `--description "$(tr -d '\r' < file.md)"`.
