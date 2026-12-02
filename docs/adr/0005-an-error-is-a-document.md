@@ -39,7 +39,8 @@ status: accepted, partly implemented
 
 - **Кроме случаев SDK, ytrack сам даёт:** `bad_usage` — вызов, который не разобрали cobra или грамматика флагов
   ([ADR-0002](0002-field-metadata-is-a-struct.md), [ADR-0010](0010-a-list-page.md)); `denied` и `bad_usage` о входе
-  ([ADR-0008](0008-a-login-is-an-address-and-a-token.md)); `upstream_failed` — сбой печати в stdout.
+  ([ADR-0008](0008-a-login-is-an-address-and-a-token.md)); `upstream_failed` — сбой печати в stdout; коды `upgrade`
+  ([ADR-0013](0013-upgrade-takes-the-latest-release.md)).
 
 ## Коды возврата и повторы
 

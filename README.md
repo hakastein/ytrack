@@ -46,6 +46,10 @@ mv ~/.local/bin/ytrack-linux-amd64 ~/.local/bin/ytrack && chmod +x ~/.local/bin/
 
 Собрать из исходников: `make build` кладёт бинарник в `bin/ytrack`.
 
+Установленный релиз обновляется командой `ytrack upgrade`: она ставит на место бинарника
+последний релиз, сверив его с `SHA256SUMS`, и печатает `from` и `to`. Сборку из исходников
+она отвергает с `bad_usage`.
+
 ### Скиллы для агента
 
 Скилл [`youtrack`](skills/youtrack/SKILL.md) говорит агенту в любом репозитории, что

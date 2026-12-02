@@ -101,7 +101,7 @@ func newRoot(env []string, build *debug.BuildInfo, stdin *os.File, stdout io.Wri
 	}))
 	// A flag of its own: cobra's Version field prints its own template past the renderer and takes -v.
 	root.Flags().BoolVar(&version, "version", false, "print the version and the revision this binary was built from")
-	root.AddCommand(newAuth(env, stdin, stdout, renderer), newCompletion(stdout))
+	root.AddCommand(newAuth(env, stdin, stdout, renderer), newCompletion(stdout), newUpgrade(build, stdout, renderer))
 	return root
 }
 
