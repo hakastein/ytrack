@@ -13,10 +13,11 @@ status: accepted, partly implemented
   файл, потому что граница пакета заставляет экспортировать то, что должно быть внутри.
   ```
   cmd/ytrack             процесс: вызов, сигналы, штамп бинарника, os.Exit
-  internal/cli           cobra, Run, вход, auth, completion, протокол автодополнения
+  internal/cli           cobra, Run, вход, auth, completion, upgrade, протокол автодополнения
   internal/script        API скриптов ytrack/v1, адаптер youtrack.Node к мосту cliche, тип fields, правило корней
   internal/render        Renderer и YAML документа youtrack.Node
   internal/diag          Fault, перевод ошибки SDK, поток stderr
+  internal/upgrade       последний релиз с GitHub, сверка с SHA256SUMS, замена бинарника
   ```
 - **Всё знание о YouTrack — SDK [`github.com/hakastein/go-youtrack`](https://github.com/hakastein/go-youtrack)**
   (пакет `youtrack`): клиент с сервисами по сущностям, документ `*youtrack.Node`, выражение полей и проверка ответа,
@@ -31,7 +32,7 @@ status: accepted, partly implemented
 - **ytrack зовёт сервисы клиента напрямую** (`c.Issues.Show`, `c.Tags.Add`, `c.Users.Me`) и не видит ни
   сгенерированного клиента `ytapi`, ни `Client.API()`. Клиент строится на вызов:
   `youtrack.NewClient(адрес, токен, youtrack.WithMetadataCache(каталог))`.
-- **Импорты:** `cmd/ytrack → cli → script → cliche, youtrack, render, diag`; `cli → cliche, youtrack, render, diag`;
+- **Импорты:** `cmd/ytrack → cli → script → cliche, youtrack, render, diag`; `cli → cliche, youtrack, render, diag, upgrade`; `upgrade → youtrack, render, diag`;
   `diag → render, youtrack`; `render → youtrack`. `fake` SDK импортируют только тесты `cli`.
 - **ytrack держит только грамматику флагов.** Типизированные значения (`Name=value` у `--field` и `--attribute`,
   период `PT1H30M`) разбирает объявление по типам cliche, выражение полей — тип `fields` (`internal/script/fields.go`), а слова `--clear`,
@@ -90,6 +91,8 @@ func Run(ctx context.Context, argv, env []string, build *debug.BuildInfo, stdin 
     `render_error` ([ADR-0005](0005-an-error-is-a-document.md)) через `NewStream` с `Renderer`, который возвращает
     ошибку;
   - `internal/script` — сверка `v<N>.d.ts` с тем, что экспортирует модуль `ytrack/v<N>` ([ADR-0012](0012-the-script-api.md)).
+  - `internal/upgrade` — замена бинарника последним релизом и её отказы против `httptest`
+    ([ADR-0013](0013-upgrade-takes-the-latest-release.md)).
 - **Ради теста экспорт не заводится.**
 - **Интеграционный слой через `Run` проверяет только принадлежащее CLI:** грамматику флагов и её отказ до сети (код 1,
   запросов 0); вход ([ADR-0008](0008-a-login-is-an-address-and-a-token.md)); склейку argv в вызов SDK — один успешный
