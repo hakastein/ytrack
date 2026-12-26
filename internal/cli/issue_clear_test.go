@@ -10,8 +10,9 @@ import (
 
 func TestIssueUpdateEmptiesTheDescriptionUnderClear(t *testing.T) {
 	t.Parallel()
-	read := issueToUpdate("DEV-1", projectRequiringNothing(),
-		currentField{name: "Optional", kind: "SingleEnumIssueCustomField", binding: "180-1"})
+	optional := writableField{id: "180-1", name: "Optional", valueType: "enum", canBeEmpty: true}
+	read := issueToUpdate("DEV-1", projectResponse(optional),
+		currentField{kind: "SingleEnumIssueCustomField", field: optional})
 	held := receivedFields(receivedField{name: "Optional", valueType: "enum", binding: "180-1"})
 	server := updating(t, fake.JSON(http.StatusOK, read),
 		fake.JSON(http.StatusOK, createdIssueWith("DEV-1", "x", "null", held)))
