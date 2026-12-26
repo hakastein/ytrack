@@ -11,14 +11,12 @@ import (
 )
 
 type currentField struct {
-	name    string
-	kind    string
-	binding string
+	kind  string
+	field writableField
 }
 
 func (f currentField) sent() string {
-	return `{"$type":` + strconv.Quote(f.kind) + `,"name":` + strconv.Quote(f.name) +
-		`,"projectCustomField":{"$type":"ProjectCustomField","id":` + strconv.Quote(f.binding) + `}}`
+	return `{"$type":` + strconv.Quote(f.kind) + `,"projectCustomField":` + f.field.sent() + `}`
 }
 
 func issueToUpdate(readable, project string, held ...currentField) string {
@@ -47,13 +45,12 @@ func readThenUpdate(read, update http.HandlerFunc) http.HandlerFunc {
 
 func TestIssueUpdateWritesTheIssue(t *testing.T) {
 	t.Parallel()
-	project := projectResponse(
-		writableField{id: "180-1", kind: "StateProjectCustomField", name: "Held", valueType: "state", canBeEmpty: true},
-		writableField{id: "180-2", name: "Emptied", valueType: "enum", canBeEmpty: true},
-	)
+	heldField := writableField{id: "180-1", kind: "StateProjectCustomField", name: "Held", valueType: "state", canBeEmpty: true}
+	emptiedField := writableField{id: "180-2", name: "Emptied", valueType: "enum", canBeEmpty: true}
+	project := projectResponse(heldField, emptiedField)
 	read := issueToUpdate("DEV-1", project,
-		currentField{name: "Held", kind: "StateMachineIssueCustomField", binding: "180-1"},
-		currentField{name: "Emptied", kind: "SingleEnumIssueCustomField", binding: "180-2"})
+		currentField{kind: "StateMachineIssueCustomField", field: heldField},
+		currentField{kind: "SingleEnumIssueCustomField", field: emptiedField})
 	held := receivedFields(
 		receivedField{name: "Held", valueType: "state", binding: "180-1", value: bundleElement("First")},
 		receivedField{name: "Emptied", valueType: "enum", ordinal: "2", binding: "180-2"})
